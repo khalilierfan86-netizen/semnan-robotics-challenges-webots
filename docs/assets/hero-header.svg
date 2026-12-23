@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 180" width="100%" height="180" role="img" aria-label="Team BI_ENERGY — Semnan Robotics Challenges Hero Header">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="glowL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glowR" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="1"/>
+    </pattern>
+    <clipPath id="card">
+      <rect x="0" y="0" width="1200" height="180" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1200" height="180" fill="url(#bg)"/>
+    <rect width="1200" height="180" fill="url(#grid)" opacity="0.65"/>
+    <ellipse cx="140" cy="20" rx="340" ry="180" fill="url(#glowL)"/>
+    <ellipse cx="1060" cy="170" rx="360" ry="180" fill="url(#glowR)"/>
+
+    <!-- Decorative subtle circuit traces -->
+    <g stroke="#334155" stroke-width="1.5" fill="none" opacity="0.75">
+      <path d="M 36 52 H 92 L 108 68 H 148"/>
+      <path d="M 36 128 H 76 L 96 108 H 128"/>
+      <path d="M 1164 52 H 1108 L 1092 68 H 1052"/>
+      <path d="M 1164 128 H 1124 L 1104 108 H 1072"/>
+    </g>
+    <circle cx="148" cy="68" r="3" fill="#38bdf8">
+      <animate attributeName="opacity" values="0.35;1;0.35" dur="2.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="128" cy="108" r="3" fill="#818cf8">
+      <animate attributeName="opacity" values="1;0.35;1" dur="3.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="1052" cy="68" r="3" fill="#34d399">
+      <animate attributeName="opacity" values="0.35;1;0.35" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="1072" cy="108" r="3" fill="#38bdf8">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.4s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Top accent bar -->
+    <rect x="0" y="0" width="1200" height="4" fill="url(#accent)"/>
+
+    <!-- Eyebrow pill -->
+    <rect x="438" y="26" width="324" height="24" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="456" cy="38" r="4" fill="#34d399">
+      <animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="606" y="42" text-anchor="middle" fill="#7dd3fc" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.6">SEMNAN UNIVERSITY · WEBOTS R2025a</text>
+
+    <!-- Main title -->
+    <text x="600" y="96" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif" font-size="44" font-weight="800" letter-spacing="1.2">TEAM <tspan fill="url(#accent)">BI_ENERGY</tspan></text>
+
+    <!-- Subtitle -->
+    <text x="600" y="128" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" letter-spacing="0.4">1st National Robot Controller Design Competition — 6 Autonomous Robotics Challenges</text>
+
+    <!-- Bottom micro tags -->
+    <text x="600" y="156" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1">STAGE 1: CH01–CH03  ·  STAGE 2: CH04–CH06  ·  CO-LED BY ERFAN KHALILI &amp; ANTOUSH</text>
+
+    <!-- Outer hairline border -->
+    <rect x="0.75" y="0.75" width="1198.5" height="178.5" rx="15.5" fill="none" stroke="#334155" stroke-width="1.5"/>
+  </g>
+</svg>
