@@ -1,3 +1,4 @@
-# Python runtime dependencies (in addition to Webots R2025a 'controller' API)
-numpy>=1.24.0
+# Python runtime dependencies for Stage 1 & Stage 2 controllers.
+# NOTE: Do NOT install 'controller' from PyPI; Webots R2025a ships its own API.
+numpy>=1.24.0,<2.0
 opencv-python>=4.7.0

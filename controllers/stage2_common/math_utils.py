@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import math
-from typing import Iterable, List, Sequence, Tuple
+from typing import List, Sequence, Tuple
 
 
 def clamp(val: float, low: float, high: float) -> float:
@@ -21,12 +21,8 @@ def wrap_angle(angle: float) -> float:
 def yaw_from_compass(compass_vals: Sequence[float]) -> float:
     """Compute ENU heading (rad, 0=+X, +pi/2=+Y) from Webots Compass values.
 
-    Webots Compass returns vector toward +North in robot local frame.
-    In default ENU world where +Y is North (northDirection = [0, 1, 0]) or
-    default Compass where robot facing +X reads north = [0, 1, 0] or [1, 0, 0]?
-    NOTE: Verified per robot via math.atan2(c[0], c[1]) in Webots moose_path_following.c:
-      const double robot_angle = atan2(north_3d[0], north_3d[1]);
-    Wait: Let's verify Webots ENU compass axis empirically!
+    In Webots ENU worlds where northDirection = [0, 1, 0], atan2(c[0], c[1])
+    yields 0 when facing +X (East) and +pi/2 when facing +Y (North).
     """
     return math.atan2(float(compass_vals[0]), float(compass_vals[1]))
 

@@ -1,7 +1,7 @@
 """Mission 4 UAV controller: Mavic 2 Pro visual tag search + sequential UGV coordination + landing.
 
 Mission Stages:
-  Stage 1: Autonomous takeoff from top of Pioneer 3-AT to stable search altitude (4.5m).
+  Stage 1: Autonomous takeoff from top of Pioneer 3-AT to stable search altitude (5.2m).
   Stage 2-4: Systematic arena search; upon detecting a NEW unique tag (ArUco ID=0 green marker):
              - Calculate world coordinate via camera projection (pixel_to_ground).
              - Send (x, y) target coordinate to Pioneer via radio.
@@ -99,6 +99,8 @@ def try_visual_ugv_fix(flight, state: dict, pred_x: float, pred_y: float, max_ga
     if z_alt < 0.8:
         return None
     bgr = flight.get_bgr_image()
+    if bgr is None:
+        return None
     px = detect_pioneer_top_pixel(bgr, z_alt, flight.focal_px)
     if px is None:
         return None
@@ -174,7 +176,10 @@ def main():
                 ugv_pose["status"] = msg.get("status", ugv_pose["status"])
             elif mtype == "tag_reached":
                 tag_id = msg.get("tag_id")
-                print(f"[UAV T={t:.2f}s] UGV confirmed arrival at Tag #{tag_id} at ({msg.get('x'):.2f}, {msg.get('y'):.2f})", flush=True)
+                rx = msg.get("x")
+                ry = msg.get("y")
+                pos_str = f"({float(rx):.2f}, {float(ry):.2f})" if (rx is not None and ry is not None) else "(unknown)"
+                print(f"[UAV T={t:.2f}s] UGV confirmed arrival at Tag #{tag_id} at {pos_str}", flush=True)
                 if phase == "WAIT_UGV_VISIT":
                     if len(detected_tags) >= TOTAL_TAGS:
                         phase = "RETURN_HOME"
@@ -211,7 +216,10 @@ def main():
             # Vision: Scan downward camera for visual tag (ArUco ID=0 + green background)
             if z > 3.5 and abs(state["roll"]) < 0.08 and abs(state["pitch"]) < 0.08:
                 bgr = flight.get_bgr_image()
-                corners, ids, _ = aruco_detector.detectMarkers(bgr)
+                if bgr is not None:
+                    corners, ids, _ = aruco_detector.detectMarkers(bgr)
+                else:
+                    corners, ids = (), None
                 if ids is not None:
                     for corner, mid in zip(corners, ids.flatten()):
                         if int(mid) != 0:
@@ -287,7 +295,7 @@ def main():
                 flight.step_to(state, x, y, SEARCH_ALT, target_yaw=0.0, min_xy_alt=2.0)
 
         elif phase == "RETURN_HOME":
-            # Stage 6: Two stationary wide-FOV escort checkpoints (-11.2, 5.0, 7.2) -> (-13.2, -6.0, 6.8) -> (-14.0, -14.0, 5.6)
+            # Stage 6: Two stationary wide-FOV escort checkpoints (-11.8, 4.5, 7.2) -> (-13.2, -6.5, 6.8) -> (-14.0, -14.0, 5.6)
             if ret_enter_t is None:
                 ret_enter_t = t
             if (t - last_radio_bcast_t) >= 0.25:

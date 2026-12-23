@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import math
 import os
-import sys
 from enum import Enum, auto
 from typing import Optional, Tuple
 
@@ -129,23 +128,38 @@ class NaoSoccerController:
                 except Exception:
                     pass
 
-        # Load motion files
-        motions_dir = os.path.join(os.path.dirname(__file__), "motions")
-        if not os.path.exists(motions_dir):
-            motions_dir = r"E:\Webots\projects\robots\softbank\nao\motions"
+        # Load motion files (local first, optional WEBOTS_HOME fallback)
+        motions_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "motions")
+        if not os.path.isdir(motions_dir):
+            webots_home = os.environ.get("WEBOTS_HOME", "")
+            fallback_dir = os.path.join(webots_home, "projects", "robots", "softbank", "nao", "motions")
+            if webots_home and os.path.isdir(fallback_dir):
+                motions_dir = fallback_dir
+            else:
+                raise FileNotFoundError(f"NAO motions directory not found: {motions_dir}")
+        self.motions_dir = motions_dir
 
-        self.motion_fast_forward = Motion(os.path.join(motions_dir, "Forwards50.motion"))
-        self.motion_fine_forward = Motion(os.path.join(motions_dir, "Forwards.motion"))
-        self.motion_backwards = Motion(os.path.join(motions_dir, "Backwards.motion"))
-        self.motion_turn_left = Motion(os.path.join(motions_dir, "TurnLeft40.motion"))
-        self.motion_turn_right = Motion(os.path.join(motions_dir, "TurnRight40.motion"))
-        self.motion_side_left = Motion(os.path.join(motions_dir, "SideStepLeft.motion"))
-        self.motion_side_right = Motion(os.path.join(motions_dir, "SideStepRight.motion"))
-        self.motion_shoot = Motion(os.path.join(motions_dir, "Shoot.motion"))
+        self.motion_fast_forward = self._load_motion("Forwards50.motion")
+        self.motion_fine_forward = self._load_motion("Forwards.motion")
+        self.motion_backwards = self._load_motion("Backwards.motion")
+        self.motion_turn_left = self._load_motion("TurnLeft40.motion")
+        self.motion_turn_right = self._load_motion("TurnRight40.motion")
+        self.motion_side_left = self._load_motion("SideStepLeft.motion")
+        self.motion_side_right = self._load_motion("SideStepRight.motion")
+        self.motion_shoot = self._load_motion("Shoot.motion")
 
         self.state = NaoState.INIT
         self.post_kick_timer: float = 0.0
         self.max_observed_ball_speed: float = 0.0
+
+    def _load_motion(self, filename: str) -> Motion:
+        path = os.path.join(self.motions_dir, filename)
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f"Missing motion file: {path}")
+        motion = Motion(path)
+        if not motion.isValid():
+            raise RuntimeError(f"Invalid Webots motion file: {path}")
+        return motion
 
     def get_pose(self) -> Tuple[float, float, float]:
         """Returns (x, y, yaw) in world coordinates."""
@@ -162,10 +176,16 @@ class NaoSoccerController:
         return x, y, yaw
 
     def play_motion_blocking(self, motion: Motion) -> None:
-        """Plays a Webots motion to 100% completion using exact millisecond tracking."""
+        """Plays a Webots motion to completion with isOver() and timeout guards."""
         duration_ms = motion.getDuration()
+        if duration_ms <= 0:
+            return
+        start_t = self.robot.getTime()
+        max_wait_s = (duration_ms / 1000.0) + 1.0
         motion.play()
-        while motion.getTime() < duration_ms:
+        while not motion.isOver() and motion.getTime() < duration_ms:
+            if self.robot.getTime() - start_t > max_wait_s:
+                break
             if self.robot.step(self.timestep) == -1:
                 break
 

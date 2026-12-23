@@ -84,6 +84,8 @@ def main() -> None:
     prev_t = None
     vx_est = vy_est = vz_est = 0.0
     settle_timer = 0.0
+    turn_lock_until = -1.0
+    turn_lock_dir = 1.0
     last_radio_t = -10.0
     last_log_t = -10.0
 
@@ -103,9 +105,12 @@ def main() -> None:
     while robot.step(ts) != -1:
         t = float(robot.getTime())
         gx, gy, gz = [float(v) for v in gps.getValues()]
-        if math.isnan(gx):
+        if math.isnan(gx) or math.isnan(gy) or math.isnan(gz):
             continue
-        yaw = yaw_from_compass(compass.getValues())
+        compass_vals = compass.getValues()
+        if any(math.isnan(float(v)) for v in compass_vals):
+            continue
+        yaw = yaw_from_compass(compass_vals)
 
         if prev_pos is not None and prev_t is not None and (t - prev_t) > 1e-5:
             dt = t - prev_t
@@ -113,6 +118,8 @@ def main() -> None:
             vx_est = (1.0 - alpha) * vx_est + alpha * ((gx - prev_pos[0]) / dt)
             vy_est = (1.0 - alpha) * vy_est + alpha * ((gy - prev_pos[1]) / dt)
             vz_est = (1.0 - alpha) * vz_est + alpha * ((gz - prev_pos[2]) / dt)
+        else:
+            dt = ts / 1000.0
         prev_pos = (gx, gy, gz)
         prev_t = t
         speed_xy = math.hypot(vx_est, vy_est)
@@ -187,10 +194,12 @@ def main() -> None:
                 if escort_scale == 0.0:
                     set_wheels_smooth(0.0, 0.0)
                 elif front_clear < 2.2:
-                    left_clr = sum(bin_min[: n_bins // 2])
-                    right_clr = sum(bin_min[n_bins // 2 :])
-                    sgn = 1.0 if left_clr >= right_clr else -1.0
-                    set_wheels_smooth(-2.0 * sgn, 2.0 * sgn)
+                    if t >= turn_lock_until:
+                        left_clr = sum(bin_min[: n_bins // 2])
+                        right_clr = sum(bin_min[n_bins // 2 :])
+                        turn_lock_dir = 1.0 if left_clr >= right_clr else -1.0
+                        turn_lock_until = t + 0.6
+                    set_wheels_smooth(-2.0 * turn_lock_dir, 2.0 * turn_lock_dir)
                 else:
                     best_ang = rel_goal
                     best_cost = 1e9
@@ -218,7 +227,7 @@ def main() -> None:
         elif phase == "ARRIVED":
             set_wheels_smooth(0.0, 0.0)
             if speed_xy < 0.04 and abs(cur_l) < 0.05 and abs(cur_r) < 0.05:
-                settle_timer += ts / 1000.0
+                settle_timer += dt
             else:
                 settle_timer = 0.0
             if uav_landed:

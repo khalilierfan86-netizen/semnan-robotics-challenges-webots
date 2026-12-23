@@ -83,6 +83,8 @@ def main() -> None:
         dt = state["dt"]
         x, y, z = state["x"], state["y"], state["z"]
 
+        if math.isnan(x) or math.isnan(y) or math.isnan(z):
+            continue
         if takeoff_xy is None:
             takeoff_xy = (x, y)
 
@@ -165,7 +167,8 @@ def main() -> None:
                 phase = "ALIGN_OVER_BOX"
                 stable_s = 0.0
                 if not cam_enabled and flight.camera is not None:
-                    flight.camera.enable(64)
+                    cam_ts = max(flight.ts, ((64 + flight.ts - 1) // flight.ts) * flight.ts)
+                    flight.camera.enable(cam_ts)
                     cam_enabled = True
                 print(
                     f"[UAV T={t:.2f}s] Moose arrived! Follow stats: rel_z=[{rel_alt_min:.2f}, {rel_alt_max:.2f}]m, "

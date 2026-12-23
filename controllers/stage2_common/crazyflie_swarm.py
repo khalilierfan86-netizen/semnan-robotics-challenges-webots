@@ -6,7 +6,7 @@ radio state sharing plus local GPS, IMU, Gyro, and 4-way range sensors.
 
 Mission sequence:
 1. TAKEOFF          - Synchronized vertical takeoff to 0.50 m.
-2. LINE_FORMATION   - Arrange into a straight line along Y=0.45 m with 0.38 m spacing.
+2. LINE_FORMATION   - Arrange into a straight line along Y=0.45 m with 0.35 m spacing.
 3. SPIRAL_PASSAGE   - Synchronized 3D helical passage around/between the two columns.
 4. REFORM_LINE      - Return to straight-line formation after Column 2 and stabilize.
 5. WALL_PASSAGE     - Traverse the 0.45 m corridor between the two walls in line formation.
@@ -63,7 +63,7 @@ class SpiralColumnPath:
     Outside [x_start, x_end], the path lies cleanly on the straight line
     (y=0.45, z=0.50) aligned with the wall corridor. Across [1.45, 3.39],
     it traces a smooth 3D spiral around/between Column 1 (2.0, 0.5) and
-    Column 2 (3.0, 0.5) with >= 0.33 m center clearance from both columns.
+    Column 2 (3.0, 0.5) with >= 0.285 m center clearance from both columns.
     """
 
     def __init__(
@@ -300,7 +300,7 @@ def run_swarm_agent(robot: Any, config: Optional[Dict[str, Any]] = None) -> None
         for msg in radio.receive_all():
             if msg.get("kind") == "swarm_state":
                 src = msg.get("src")
-                if src and src != name:
+                if src in DRONE_SPECS and src != name:
                     peers[src] = msg
                     peer_last_t[src] = t
 
@@ -310,7 +310,9 @@ def run_swarm_agent(robot: Any, config: Optional[Dict[str, Any]] = None) -> None
             phase = SwarmPhase.FAILED
             for m, _ in motors:
                 m.setVelocity(0.0)
-            radio.send({"kind": "swarm_state", "x": round(gx, 4), "y": round(gy, 4), "z": round(gz, 4), "phase": phase.value, "ready_phase": ready_phase, "landed": landed})
+            fail_msg = {"kind": "swarm_state", "x": round(gx, 4), "y": round(gy, 4), "z": round(gz, 4), "phase": phase.value, "ready_phase": ready_phase, "landed": landed}
+            for _ in range(3):
+                radio.send(fail_msg)
             print(
                 f"[{name}] FAILED at T={t:.2f}s (roll={roll:.2f}, pitch={pitch:.2f}, peer_failed={peer_failed})",
                 flush=True,
