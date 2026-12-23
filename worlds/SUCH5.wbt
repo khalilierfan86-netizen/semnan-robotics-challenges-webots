@@ -1,0 +1,151 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Parquetry.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/bitcraze/crazyflie/protos/Crazyflie.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  orientation 0.22877813853852536 0.42419820362737826 -0.876194297725198 1.1035003723327486
+  position -1.79285758581319 7.880716647698956 4.583931594468169
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+Floor {
+  size 50 50
+  tileSize 1 1
+  appearance Parquetry {
+    type "light strip"
+    colorOverride 0.490196 0.666667 0.533333
+  }
+}
+Crazyflie {
+  translation 0 1 0.0149804
+  rotation 5.073853548144309e-12 -1.2925337780172795e-10 -1 0.01075040706504491
+  name "Crazyflie_N1"
+  controller "CCN1"
+  extensionSlot [
+    Emitter {
+      channel 1
+    }
+    Receiver {
+      channel 1
+    }
+  ]
+}
+Crazyflie {
+  translation 0 0 0.0149804
+  rotation 1.7076195371811166e-13 -7.228363583400491e-14 -1 0.0006129004515368074
+  name "Crazyflie_N2"
+  controller "CCN2"
+  extensionSlot [
+    Emitter {
+      channel 1
+    }
+    Receiver {
+      channel 1
+    }
+  ]
+}
+Crazyflie {
+  translation 1 0 0.0149804
+  rotation -1.086757290408639e-13 1.0600811438187735e-14 -1 0.000450989691139554
+  name "Crazyflie_N3"
+  controller "CCN3"
+  extensionSlot [
+    Emitter {
+      channel 1
+    }
+    Receiver {
+      channel 1
+    }
+  ]
+}
+Crazyflie {
+  translation 1 1 0.0149804
+  rotation 6.055440232031795e-14 2.618596754119192e-13 1 0.0005266730837717566
+  name "Crazyflie_N4"
+  controller "CCN4"
+  extensionSlot [
+    Emitter {
+      channel 1
+    }
+    Receiver {
+      channel 1
+    }
+  ]
+}
+Solid {
+  translation 2 0.5 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0.666667 1
+      }
+      geometry Cylinder {
+        radius 0.1
+      }
+    }
+  ]
+  boundingObject Cylinder {
+    radius 0.1
+  }
+}
+Solid {
+  translation 3 0.5 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0.666667 1
+      }
+      geometry Cylinder {
+        radius 0.1
+      }
+    }
+  ]
+  name "solid(1)"
+  boundingObject Cylinder {
+    radius 0.1
+  }
+}
+Solid {
+  translation 5 0.2 0
+  rotation 0 0 1 1.5708003061004252
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0.666667 1
+      }
+      geometry Box {
+        size 0.05 1 2
+      }
+    }
+  ]
+  name "solid(2)"
+  boundingObject Box {
+    size 0.05 1 2
+  }
+}
+Solid {
+  translation 5 0.7 0
+  rotation 0 0 1 1.5708003061004252
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0.666667 1
+      }
+      geometry Box {
+        size 0.05 1 2
+      }
+    }
+  ]
+  name "solid(3)"
+  boundingObject Box {
+    size 0.05 1 2
+  }
+}

@@ -1,0 +1,23 @@
+# Recorded simulation videos (excluded to keep the repository lightweight)
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Webots local UI / project state files
+*.wbproj
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,233 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Parquetry.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/Wall.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/adept/pioneer3/protos/Pioneer3at.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/dji/mavic/protos/Mavic2Pro.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  orientation -0.16081350191941837 0.5443201255006644 0.8233192689202375 0.689072681577924
+  position -40.92086045395047 -27.02560029205401 19.26740362312384
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+Floor {
+  size 30 30
+  appearance Parquetry {
+    type "dark strip"
+    colorOverride 0.662745 0.717647 0.392157
+    IBLStrength 10
+  }
+}
+Solid {
+  children [
+    Wall {
+      translation 15 0 0
+      name "wall_1"
+      size 0.2 30 5
+    }
+    Wall {
+      translation 0 15 0
+      rotation 0 0 1 1.5707996938995747
+      name "wall_2"
+      size 0.2 30 5
+    }
+    Solid {
+      translation 14.9 -0.41 2.41
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColorMap ImageTexture {
+              url [
+                "../photo/University, AI Robotics, and RoboVision Logos.png"
+              ]
+            }
+          }
+          geometry Box {
+            size 0.1 25 5
+          }
+        }
+      ]
+      name "Banner_1"
+    }
+    Solid {
+      translation -1 14.9 2.4
+      rotation 0 0 1 1.5707996938995747
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColorMap ImageTexture {
+              url [
+                "../photo/Persian Robotics Competition Banner.png"
+              ]
+            }
+          }
+          geometry Box {
+            size 0.1 25 5
+          }
+        }
+      ]
+      name "Banner_2"
+    }
+  ]
+  name "solid_wall"
+}
+Solid {
+  children [
+    Solid {
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 1 0
+            baseColorMap ImageTexture {
+              url [
+                "../photo/s.jpg"
+              ]
+            }
+            metalness 0
+          }
+          geometry Box {
+            size 0.25 0.25 0.005
+          }
+        }
+      ]
+      name "Target_1"
+    }
+    Solid {
+      translation 5 -10 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 1 0
+            baseColorMap ImageTexture {
+              url [
+                "../photo/s.jpg"
+              ]
+            }
+            metalness 0
+          }
+          geometry Box {
+            size 0.25 0.25 0.005
+          }
+        }
+      ]
+      name "Target_2"
+    }
+    Solid {
+      translation 10 5 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 1 0
+            baseColorMap ImageTexture {
+              url [
+                "../photo/s.jpg"
+              ]
+            }
+            metalness 0
+          }
+          geometry Box {
+            size 0.25 0.25 0.005
+          }
+        }
+      ]
+      name "Target_3"
+    }
+    Solid {
+      translation -10 10 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 1 0
+            baseColorMap ImageTexture {
+              url [
+                "../photo/s.jpg"
+              ]
+            }
+            metalness 0
+          }
+          geometry Box {
+            size 0.25 0.25 0.005
+          }
+        }
+      ]
+      name "Target_4"
+    }
+    Solid {
+      translation -5 -5 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 1 0
+            baseColorMap ImageTexture {
+              url [
+                "../photo/s.jpg"
+              ]
+            }
+            metalness 0
+          }
+          geometry Box {
+            size 0.25 0.25 0.005
+          }
+        }
+      ]
+      name "Target_5"
+    }
+    Solid {
+      translation -14 -14 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 1 0
+            baseColorMap ImageTexture {
+              url [
+                "../photo/centerofgravity_5121.png"
+              ]
+            }
+            metalness 0
+          }
+          geometry Box {
+            size 1 1 0.005
+          }
+        }
+      ]
+      name "Start"
+    }
+  ]
+  name "solid_target"
+}
+Pioneer3at {
+  translation -14 -14 0
+  controller "m4_ugv_pioneer"
+  extensionSlot [
+    Emitter {
+      name "emitter"
+      channel 4
+    }
+    Receiver {
+      name "receiver"
+      channel 4
+    }
+  ]
+}
+Mavic2Pro {
+  translation -14 -14 0.346
+  controller "m4_uav_escort"
+  bodySlot [
+    Emitter {
+      name "emitter"
+      channel 4
+    }
+    Receiver {
+      name "receiver"
+      channel 4
+    }
+  ]
+}
