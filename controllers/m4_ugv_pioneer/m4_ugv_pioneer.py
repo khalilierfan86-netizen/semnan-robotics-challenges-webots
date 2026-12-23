@@ -68,7 +68,6 @@ def main():
     active_target = None  # (tag_id, tx, ty)
     visited_tags = []
     dwell_until = None
-    ready_sent = False
     last_status_t = -10.0
     dodge_until = -1.0
     dodge_dir = 1.0
@@ -90,6 +89,8 @@ def main():
         if prev_enc is None:
             if all(not math.isnan(v) for v in enc):
                 prev_enc = enc
+            continue
+        if any(math.isnan(v) for v in enc):
             continue
 
         # Odometry integration
@@ -117,9 +118,17 @@ def main():
 
             elif mtype == "target_tag":
                 tag_id = msg.get("tag_id")
-                tx = float(msg.get("x"))
-                ty = float(msg.get("y"))
-                if tag_id not in visited_tags:
+                tx_raw = msg.get("x")
+                ty_raw = msg.get("y")
+                if tag_id is None or tx_raw is None or ty_raw is None:
+                    continue
+                tx = float(tx_raw)
+                ty = float(ty_raw)
+                if tag_id in visited_tags:
+                    # Re-ACK in case the previous tag_reached packet was lost
+                    if state == "IDLE_WAIT_UAV":
+                        radio.send({"type": "tag_reached", "tag_id": tag_id, "x": round(x, 3), "y": round(y, 3)})
+                else:
                     active_target = (tag_id, tx, ty)
                     if state not in ("NAVIGATING_TO_TAG", "DWELL_CONFIRM"):
                         state = "NAVIGATING_TO_TAG"

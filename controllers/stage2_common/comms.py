@@ -30,6 +30,7 @@ class RadioLink:
         self.seq = 0
         self.tx_count = 0
         self.rx_count = 0
+        self.rx_errors = 0
 
     def send(self, payload: Dict[str, Any]) -> bool:
         if not self.has_emitter:
@@ -39,7 +40,10 @@ class RadioLink:
         msg.setdefault("src", self.robot.getName())
         msg["seq"] = self.seq
         msg["t"] = round(float(self.robot.getTime()), 4)
-        data = json.dumps(msg, separators=(",", ":")).encode("utf-8")
+        try:
+            data = json.dumps(msg, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        except (TypeError, ValueError):
+            return False
         self.emitter.send(data)
         self.tx_count += 1
         return True
@@ -55,8 +59,10 @@ class RadioLink:
                 if isinstance(parsed, dict):
                     out.append(parsed)
                     self.rx_count += 1
-            except Exception:
-                pass
+                else:
+                    self.rx_errors += 1
+            except (TypeError, ValueError, UnicodeDecodeError):
+                self.rx_errors += 1
             finally:
                 self.receiver.nextPacket()
         return out

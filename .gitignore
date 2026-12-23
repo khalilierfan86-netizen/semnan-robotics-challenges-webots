@@ -1,22 +1,37 @@
-# Recorded simulation videos (excluded to keep the repository lightweight)
+# Recorded simulation videos & heavy captures
 *.mp4
 *.avi
 *.mov
 *.mkv
+*.webm
 
-# Webots local UI / project state files
+# Webots local UI / state / backup files
 *.wbproj
+.*.wbproj
+*.wbt.bak
+*.proto.bak
+*.tmp
 
-# Python cache & virtual environments
+# Logs & experiment outputs
+*.log
+*.jsonl
+
+# Python cache, packaging & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+dist/
+build/
 .venv/
 venv/
 env/
 .env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# IDE & OS files
+# IDE & OS metadata
 .vscode/
 .idea/
 .DS_Store

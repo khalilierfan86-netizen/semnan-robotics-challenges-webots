@@ -205,8 +205,12 @@ class MavicFlightController:
         self.m_rr.setVelocity(clamp(rr, 0.0, 576.0))
         return dist
 
-    def get_bgr_image(self) -> np.ndarray:
+    def get_bgr_image(self) -> Optional[np.ndarray]:
+        if self.camera is None:
+            return None
         raw = self.camera.getImage()
+        if raw is None:
+            return None
         arr = np.frombuffer(raw, np.uint8).reshape((self.cam_h, self.cam_w, 4))[:, :, :3]
         return arr.copy()
 
@@ -214,6 +218,8 @@ class MavicFlightController:
         self, u: float, v: float, state: dict, ground_z: float = 0.0
     ) -> Optional[Tuple[float, float]]:
         """Project image pixel (u, v) to world (x, y) on horizontal plane z = ground_z."""
+        if self.camera is None or self.focal_px <= 1e-6:
+            return None
         cx = (self.cam_w - 1) * 0.5
         cy = (self.cam_h - 1) * 0.5
         # Camera frame before gimbal rotation: +X optical forward, +Y left, +Z up

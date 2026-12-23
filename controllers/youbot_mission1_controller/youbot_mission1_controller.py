@@ -2670,8 +2670,7 @@ class MissionFSM:
                 if supervisor_node is not None:
                     try:
                         r_act = supervisor_node.getPosition()
-                        get_from_def = getattr(self.base.robot, "getFromDef", None)
-                        o_node = (get_from_def("TARGET_OBJECT") or get_from_def("Object")) if callable(get_from_def) else None
+                        o_node = get_supervisor_def_node(self.base.robot, "TARGET_OBJECT") or get_supervisor_def_node(self.base.robot, "Object")
                         o_act = o_node.getPosition() if o_node else None
                         print(f"  [GROUND TRUTH] Robot actual world pos: ({r_act[0]:.4f}, {r_act[1]:.4f}, {r_act[2]:.4f})")
                         if o_act:
@@ -2851,7 +2850,7 @@ class MissionFSM:
         if self.sub_step == 2:
             if self.check_arm_status(self.arm.update(), "Rear pickup lowering"):
                 p1, p2 = self.gripper.get_finger_positions_mapped()
-                o_node = self.base.robot.getFromDef("TARGET_OBJECT") if hasattr(self.base.robot, "getFromDef") else None
+                o_node = get_supervisor_def_node(self.base.robot, "TARGET_OBJECT")
                 o_pos = o_node.getPosition() if o_node else None
                 supervisor_node = get_supervisor_self_node(self.base.robot)
                 r_pos = supervisor_node.getPosition() if supervisor_node is not None else None
@@ -3035,24 +3034,29 @@ def main() -> None:
     if not WEBOTS_AVAILABLE:
         raise RuntimeError("Run this controller from Webots; the 'controller' module was not found.")
 
-    import sys, os
-    log_path = r"E:\E=mc2\webbot\mission1_webots_live.log"
-    class _Dual:
-        def __init__(self, out, fpath):
-            self.out = out
-            self.f = open(fpath, "a", encoding="utf-8", buffering=1)
-        def write(self, s):
-            self.out.write(s)
-            self.f.write(s)
-            self.f.flush()
-        def flush(self):
-            self.out.flush()
-            self.f.flush()
-    try:
-        sys.stdout = _Dual(sys.stdout, log_path)
-        sys.stderr = _Dual(sys.stderr, log_path)
-    except Exception:
-        pass
+    import atexit
+    import os
+    import sys
+
+    log_path = os.environ.get("YOUBOT_LOG_FILE")
+    if log_path:
+        log_fh = open(log_path, "a", encoding="utf-8", buffering=1)
+        atexit.register(log_fh.close)
+
+        class _Dual:
+            def __init__(self, stream):
+                self.stream = stream
+            def write(self, s):
+                self.stream.write(s)
+                log_fh.write(s)
+                log_fh.flush()
+                return len(s)
+            def flush(self):
+                self.stream.flush()
+                log_fh.flush()
+
+        sys.stdout = _Dual(sys.stdout)
+        sys.stderr = _Dual(sys.stderr)
     try:
         robot = Supervisor()
     except Exception as exc:

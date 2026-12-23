@@ -27,14 +27,21 @@ Flight Sequence:
 from __future__ import annotations
 
 import math
+import os
 import sys
 from enum import Enum, auto
-from typing import List, Optional, Tuple
+from typing import Optional
 
 import numpy as np
 
+CTRL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if CTRL_ROOT not in sys.path:
+    sys.path.insert(0, CTRL_ROOT)
+
+from stage2_common.crazyflie_pid import CrazyfliePID
+
 try:
-    from controller import Robot, GPS, Gyro, InertialUnit, Motor
+    from controller import Robot, GPS, Gyro, InertialUnit
     WEBOTS_AVAILABLE = True
 except ImportError:
     WEBOTS_AVAILABLE = False
@@ -69,97 +76,6 @@ class FlightState(Enum):
     ERROR = auto()
 
 
-class CrazyfliePID:
-    """PID velocity and fixed-height attitude controller for Crazyflie."""
-
-    def __init__(self):
-        self.past_vx_error = 0.0
-        self.past_vy_error = 0.0
-        self.past_alt_error = 0.0
-        self.past_pitch_error = 0.0
-        self.past_roll_error = 0.0
-        self.altitude_integrator = 0.0
-
-        # Tuned gains for smooth, stable transit in Webots R2025a
-        self.gains = {
-            "kp_att_y": 1.2,
-            "kd_att_y": 0.5,
-            "kp_att_rp": 0.55,
-            "kd_att_rp": 0.12,
-            "kp_vel_xy": 2.2,
-            "kd_vel_xy": 0.55,
-            "kp_z": 12.0,
-            "ki_z": 6.0,
-            "kd_z": 6.0,
-        }
-
-    def compute(
-        self,
-        dt: float,
-        desired_vx: float,
-        desired_vy: float,
-        desired_yaw_rate: float,
-        desired_alt: float,
-        roll: float,
-        pitch: float,
-        yaw_rate: float,
-        altitude: float,
-        actual_vx: float,
-        actual_vy: float,
-    ) -> List[float]:
-        # Velocity -> Desired pitch and roll
-        vx_error = desired_vx - actual_vx
-        vx_deriv = (vx_error - self.past_vx_error) / dt if dt > 0 else 0.0
-        vy_error = desired_vy - actual_vy
-        vy_deriv = (vy_error - self.past_vy_error) / dt if dt > 0 else 0.0
-
-        desired_pitch = self.gains["kp_vel_xy"] * np.clip(vx_error, -1.0, 1.0) + self.gains["kd_vel_xy"] * vx_deriv
-        desired_roll = -self.gains["kp_vel_xy"] * np.clip(vy_error, -1.0, 1.0) - self.gains["kd_vel_xy"] * vy_deriv
-        self.past_vx_error = vx_error
-        self.past_vy_error = vy_error
-
-        # Altitude PID
-        alt_error = desired_alt - altitude
-        alt_deriv = (alt_error - self.past_alt_error) / dt if dt > 0 else 0.0
-        self.altitude_integrator += alt_error * dt
-        self.altitude_integrator = float(np.clip(self.altitude_integrator, -2.0, 2.0))
-
-        alt_cmd = (
-            self.gains["kp_z"] * alt_error
-            + self.gains["kd_z"] * alt_deriv
-            + self.gains["ki_z"] * self.altitude_integrator
-            + 48.0  # Base hover feedforward
-        )
-        self.past_alt_error = alt_error
-
-        # Attitude PID
-        pitch_error = desired_pitch - pitch
-        pitch_deriv = (pitch_error - self.past_pitch_error) / dt if dt > 0 else 0.0
-        roll_error = desired_roll - roll
-        roll_deriv = (roll_error - self.past_roll_error) / dt if dt > 0 else 0.0
-        yaw_rate_error = desired_yaw_rate - yaw_rate
-
-        roll_cmd = self.gains["kp_att_rp"] * np.clip(roll_error, -1.0, 1.0) + self.gains["kd_att_rp"] * roll_deriv
-        pitch_cmd = -self.gains["kp_att_rp"] * np.clip(pitch_error, -1.0, 1.0) - self.gains["kd_att_rp"] * pitch_deriv
-        yaw_cmd = self.gains["kp_att_y"] * np.clip(yaw_rate_error, -1.0, 1.0)
-
-        self.past_pitch_error = pitch_error
-        self.past_roll_error = roll_error
-
-        # Motor mixing (Crazyflie standard layout)
-        m1 = alt_cmd - roll_cmd + pitch_cmd + yaw_cmd
-        m2 = alt_cmd - roll_cmd - pitch_cmd - yaw_cmd
-        m3 = alt_cmd + roll_cmd - pitch_cmd + yaw_cmd
-        m4 = alt_cmd + roll_cmd + pitch_cmd - yaw_cmd
-
-        return [
-            float(np.clip(m1, 0.0, 600.0)),
-            float(np.clip(m2, 0.0, 600.0)),
-            float(np.clip(m3, 0.0, 600.0)),
-            float(np.clip(m4, 0.0, 600.0)),
-        ]
-
-
 def main():
     if not WEBOTS_AVAILABLE:
         print("[ERROR] Webots controller module not available.")
@@ -191,7 +107,8 @@ def main():
 
     # Wait for sensor stabilization
     for _ in range(10):
-        robot.step(timestep)
+        if robot.step(timestep) == -1:
+            return
 
     state = FlightState.TAKEOFF
     current_wp_idx = 0
@@ -323,7 +240,8 @@ def main():
             # Desired altitude slowly ramps down to box surface
             desired_alt = max(FINISH_BOX_POS[2], curr_z - 0.20 * dt)
 
-            if curr_z <= FINISH_BOX_POS[2] + 0.05:
+            dist_finish_xy = math.hypot(curr_x - FINISH_BOX_POS[0], curr_y - FINISH_BOX_POS[1])
+            if curr_z <= FINISH_BOX_POS[2] + 0.05 and dist_finish_xy < 0.25:
                 # Touchdown on Finish_Box
                 m1.setVelocity(0.0)
                 m2.setVelocity(0.0)
